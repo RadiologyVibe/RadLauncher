@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RadLauncher — Radiology App Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2: #273548;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+    /* ── Header ── */
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 100; }
+    .topbar-logo { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .topbar-logo .dot { width: 10px; height: 10px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(1.3)} }
+    .topbar-sub { color: var(--muted); font-size: 0.83rem; }
+    .topbar-actions { margin-left: auto; display: flex; gap: 10px; }
+
+    /* ── Layout ── */
+    .main { display: grid; grid-template-columns: 1fr; gap: 0; }
+    .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; padding: 28px; }
+
+    /* ── App Card ── */
+    .app-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+    .app-card:hover { border-color: #475569; box-shadow: 0 4px 24px rgba(0,0,0,0.35); }
+    .app-card.running { border-color: var(--green) !important; box-shadow: 0 0 0 1px rgba(34,197,94,0.2); }
+    .card-header-strip { height: 4px; }
+    .card-body-inner { padding: 20px; }
+    .card-top { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+    .app-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+    .app-meta { flex: 1; }
+    .app-name { font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
+    .app-desc { color: var(--muted); font-size: 0.8rem; margin-top: 4px; line-height: 1.4; }
+    .cat-badge { font-size: 0.68rem; font-weight: 600; letter-spacing: .05em; border-radius: 20px; padding: 2px 10px; margin-top: 6px; display: inline-block; }
+    .cat-Education { background: rgba(44,123,229,.18); color: #60a5fa; }
+    .cat-Research { background: rgba(15,118,110,.18); color: #34d399; }
+    .cat-Clinical { background: rgba(220,38,38,.18); color: #f87171; }
+
+    .status-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 14px; background: var(--surface2); border-radius: 8px; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .dot-running { background: var(--green); box-shadow: 0 0 6px rgba(34,197,94,.6); animation: pulse 2s infinite; }
+    .dot-stopped { background: #475569; }
+    .dot-external { background: var(--yellow); }
+    .status-text { font-size: 0.83rem; font-weight: 600; flex: 1; }
+    .status-text.running { color: var(--green); }
+    .status-text.stopped { color: var(--muted); }
+    .status-text.external { color: var(--yellow); }
+    .port-tag { font-size: 0.72rem; color: var(--muted); background: var(--bg); border-radius: 6px; padding: 2px 8px; font-family: monospace; }
+
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-start { background: var(--green); color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: opacity .15s; display: flex; align-items: center; gap: 6px; }
+    .btn-start:hover { opacity: .85; }
+    .btn-start:disabled { opacity: .4; cursor: not-allowed; }
+    .btn-stop { background: transparent; color: var(--red); border: 1.5px solid var(--red); border-radius: 8px; padding: 7px 18px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: background .15s; display: flex; align-items: center; gap: 6px; }
+    .btn-stop:hover { background: rgba(239,68,68,.12); }
+    .btn-stop:disabled { opacity: .4; cursor: not-allowed; }
+    .btn-open { background: transparent; color: #60a5fa; border: 1.5px solid #60a5fa; border-radius: 8px; padding: 7px 16px; font-weight: 600; font-size: 0.85rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: background .15s; }
+    .btn-open:hover { background: rgba(96,165,250,.12); color: #60a5fa; }
+    .btn-logs { background: transparent; color: var(--muted); border: 1.5px solid var(--border); border-radius: 8px; padding: 7px 14px; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: border-color .15s; }
+    .btn-logs:hover { border-color: #475569; color: var(--text); }
+
+    /* ── Log Panel ── */
+    .log-panel { display: none; border-top: 1px solid var(--border); padding: 0; }
+    .log-panel.open { display: block; }
+    .log-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: var(--bg); }
+    .log-title { font-size: 0.75rem; font-weight: 600; color: var(--muted); letter-spacing: .06em; }
+    .log-clear { font-size: 0.72rem; color: var(--muted); background: none; border: none; cursor: pointer; padding: 0; }
+    .log-clear:hover { color: var(--text); }
+    .log-output { background: #0a0f1a; padding: 10px 14px; font-family: 'Menlo', 'Consolas', monospace; font-size: 0.72rem; color: #94a3b8; max-height: 180px; overflow-y: auto; min-height: 60px; white-space: pre-wrap; word-break: break-all; line-height: 1.6; }
+    .log-line-info { color: #64b5f6; }
+    .log-line-warn { color: #f59e0b; }
+    .log-line-error { color: #ef4444; }
+    .log-line-ok { color: #22c55e; }
+
+    /* ── Global Bar ── */
+    .global-bar { background: var(--surface); border-top: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; gap: 12px; position: sticky; bottom: 0; z-index: 100; }
+    .global-stats { display: flex; gap: 18px; }
+    .stat-item { text-align: center; }
+    .stat-val { font-weight: 700; font-size: 1.1rem; }
+    .stat-label { font-size: 0.7rem; color: var(--muted); }
+
+    /* ── Buttons ── */
+    .btn-global { border-radius: 8px; padding: 9px 20px; font-weight: 600; font-size: 0.85rem; cursor: pointer; border: none; display: flex; align-items: center; gap: 7px; transition: opacity .15s; }
+    .btn-global:hover { opacity: .85; }
+    .btn-launch-all { background: var(--green); color: #fff; }
+    .btn-stop-all { background: var(--red); color: #fff; }
+    .btn-refresh { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .divider { flex: 1; }
+
+    /* ── Toast ── */
+    .toast-container { position: fixed; bottom: 80px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+    .toast { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 18px; font-size: 0.85rem; box-shadow: 0 4px 20px rgba(0,0,0,0.4); animation: slideIn .2s ease; max-width: 320px; }
+    .toast.success { border-left: 3px solid var(--green); }
+    .toast.error { border-left: 3px solid var(--red); }
+    .toast.info { border-left: 3px solid #60a5fa; }
+    @keyframes slideIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── Spinner ── */
+    .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Uptime ── */
+    .uptime-text { font-size: 0.72rem; color: var(--muted); }
+
+    /* ── Summary header ── */
+    .summary-bar { padding: 16px 28px 0; display: flex; gap: 20px; flex-wrap: wrap; }
+    .summary-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 16px; font-size: 0.82rem; display: flex; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="dot"></div>
+    RadLauncher
+  </div>
+  <div class="topbar-sub">Radiology App Dashboard · localhost</div>
+  <div class="topbar-actions">
+    <button class="btn-global btn-refresh" onclick="refreshStatus()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+    <button class="btn-global btn-launch-all" onclick="launchAll()"><i class="bi bi-play-fill"></i> Launch All</button>
+    <button class="btn-global btn-stop-all" onclick="stopAll()"><i class="bi bi-stop-fill"></i> Stop All</button>
+  </div>
+</div>
+
+<!-- Summary -->
+<div class="summary-bar" id="summaryBar"></div>
+
+<!-- App Grid -->
+<div class="main">
+  <div class="app-grid" id="appGrid">
+    <div class="text-center py-5" style="color:var(--muted);grid-column:1/-1">
+      <div class="spinner mx-auto mb-3" style="width:28px;height:28px;border-width:3px;border-top-color:#60a5fa;border-color:rgba(96,165,250,.2)"></div>
+      Loading apps...
+    </div>
+  </div>
+</div>
+
+<!-- Global Bar -->
+<div class="global-bar">
+  <div class="global-stats">
+    <div class="stat-item">
+      <div class="stat-val text-success" id="runningCount">—</div>
+      <div class="stat-label">Running</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val" style="color:var(--muted)" id="stoppedCount">—</div>
+      <div class="stat-label">Stopped</div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div style="font-size:0.75rem;color:var(--muted)">
+    Auto-refresh every <span style="color:var(--text)">3s</span> · RadLauncher v0.1
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
