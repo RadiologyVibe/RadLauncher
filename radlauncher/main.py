@@ -23,6 +23,7 @@ APPS = {
         "category": "Education",
         "color": "#2c7be5",
         "icon": "journals",
+        "liveUrl": "https://radiologyvibe.github.io/RadSigns/",
     },
     "diffdx": {
         "name": "DiffDx Builder",
@@ -32,6 +33,7 @@ APPS = {
         "category": "Education",
         "color": "#0ea5e9",
         "icon": "diagram-3",
+        "liveUrl": "https://radiologyvibe.github.io/DiffDx/",
     },
     "raddose": {
         "name": "RadDose",
@@ -41,6 +43,7 @@ APPS = {
         "category": "Education",
         "color": "#7c3aed",
         "icon": "radioactive",
+        "liveUrl": "https://radiologyvibe.github.io/RadDose/",
     },
     "diagaccuracy": {
         "name": "DiagAccuracy",
@@ -50,6 +53,7 @@ APPS = {
         "category": "Research",
         "color": "#0f766e",
         "icon": "graph-up",
+        "liveUrl": "https://radiologyvibe.github.io/DiagAccuracy/",
     },
     "contrastsafe": {
         "name": "ContrastSafe",
@@ -59,6 +63,7 @@ APPS = {
         "category": "Clinical",
         "color": "#dc2626",
         "icon": "shield-plus",
+        "liveUrl": "https://radiologyvibe.github.io/ContrastSafe/",
     },
 }
 

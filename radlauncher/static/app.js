@@ -91,6 +91,9 @@ function buildCard(id, meta) {
                <i class="bi bi-box-arrow-up-right"></i> Open
              </a>`
         }
+        ${meta.liveUrl ? `<a class="btn-live" href="${meta.liveUrl}" target="_blank">
+          <i class="bi bi-globe"></i> Live
+        </a>` : ''}
         <button class="btn-logs ${logsOpen ? 'active' : ''}" onclick="toggleLogs('${id}')">
           <i class="bi bi-terminal"></i> Logs
         </button>
